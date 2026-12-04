@@ -1,0 +1,22 @@
+--- av-19.0.2.orig/tests/conftest.py
++++ av-19.0.2/tests/conftest.py
+@@ -0,0 +1,19 @@
++# Sample media is downloaded from fate.ffmpeg.org and pyav.org on first use;
++# without network report the tests (or modules) using it as skipped.
++import urllib.error
++
++import pytest
++
++import av.datasets
++
++_cached_download = av.datasets.cached_download
++
++
++def _cached_download_or_skip(url: str, name: str) -> str:
++    try:
++        return _cached_download(url, name)
++    except urllib.error.URLError as e:
++        pytest.skip(f"cannot fetch {url}: {e.reason}", allow_module_level=True)
++
++
++av.datasets.cached_download = _cached_download_or_skip
